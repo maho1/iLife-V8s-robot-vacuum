@@ -1,32 +1,39 @@
-# iLife V8s Robot Vacuum - Arduino IR Remote Controller
+# iLife V8s Robot Vacuum - ESP32 IR Remote Controller
 
-This repository contains the reverse-engineered Infrared (IR) remote control codes and Arduino sketch for controlling the **iLife V8s** robot vacuum cleaner. 
+This repository contains the reverse-engineered raw Infrared (IR) remote control timings and Arduino/ESP32 sketch for controlling the **iLife V8s** robot vacuum cleaner.
 
-It allows you to replace a lost or broken factory remote control, or integrate the vacuum into a custom DIY smart home / microcontroller setup (Arduino, ESP8266, ESP32).
+Unlike generic implementations that rely on external IR libraries, this sketch generates a **hardware 38 kHz PWM signal** directly via the ESP32 `ledc` peripheral and features a **Light Sleep** power-saving mode, making it ideal for a battery-powered DIY physical remote control.
 
-## 🛠 Hardware Requirements
-* **Microcontroller:** Arduino Uno / Nano (or ESP8266 / ESP32)
-* **IR Transmitter:** 940nm Infrared LED
-* **Driver Circuit:** NPN Transistor (e.g., 2N2222 / BC547) with a current-limiting resistor for better range, or direct connection with a 100Ω–220Ω resistor for short-range testing.
+## 🛠 Hardware & Pinout
 
-## 📚 Dependencies
-* [IRremote](https://github.com/Arduino-IRremote/Arduino-IRremote) library for Arduino
+* **Microcontroller:** ESP32 (e.g., ESP32-C3 / ESP32 DevKit)
+* **IR Transmitter:** 940nm Infrared LED + status green LED driven via an NPN transistor
+* **Buttons:** 8x tactile push buttons connected between the designated GPIO pins and `GND` (uses internal `INPUT_PULLUP` resistors)
 
-## 📡 Supported Functions
-The Arduino sketch covers standard remote control commands for the iLife V8s, including:
-* **Clean / Pause** (Start / Stop cleaning)
-* **Home / Dock** (Return to charging base)
-* **Directional Controls** (Forward, Left, Right, Backward)
-* **Cleaning Modes** (Spot, Edge, Classic / Auto "MAX")
-* **Max Suction** (Boost vacuum power)
+### GPIO Mapping
 
-*(Note: You can easily customize the pin definitions and trigger methods inside the `.ino` file to fit your hardware setup.)*
+| Pin | Function | Behavior / Notes |
+| :--- | :--- | :--- |
+| **GPIO 10** | IR LED Output | Connects to transistor base (38 kHz hardware PWM) |
+| **GPIO 0** | Forward (*Napred*) | Holdable (continuous repeat while held) |
+| **GPIO 1** | Left (*Levo*) | Holdable (continuous repeat while held) |
+| **GPIO 2** | Right (*Desno*) | Holdable (continuous repeat while held) |
+| **GPIO 3** | Start / Pause | Single press + **Wake-up trigger from Light Sleep** |
+| **GPIO 4** | Home / Dock | Single press (returns vacuum to charging base) |
+| **GPIO 5** | MIN / MAX | Single press (toggles suction power & water drip rate) |
+| **GPIO 6** | Spot Mode | Single press (spiral spot cleaning) |
+| **GPIO 7** | Edge Mode (*Ivice*) | Single press (wall/edge cleaning) |
+
+## ⚡ Key Features
+
+* **Zero External Dependencies:** Uses native ESP32 `ledcAttach` / `ledcWrite` hardware PWM at 38 kHz with a 50% duty cycle—no `IRremote` library required.
+* **Accurate Raw Timings:** Transmits 19-pulse raw microsecond arrays (4550 µs header + 4400 µs space, followed by 600/550 µs and 600/1650 µs bit bursts).
+* **Battery Saving (Light Sleep):** Automatically enters `esp_light_sleep` after **10 seconds** of inactivity. Pressing the **Start / Pause** button (`GPIO 3`) instantly wakes the microcontroller.
+* **Holdable Directional Controls:** Holding Forward, Left, or Right continuously transmits movement commands, while mode buttons include software debouncing and double-packet confirmation.
 
 ## 🚀 Getting Started
-1. Install the **IRremote** library via the Arduino IDE Library Manager.
-2. Connect your IR LED circuit to the designated IR output pin defined in the code (commonly **Pin 3** on Arduino Uno/Nano).
-3. Open the `.ino` file from this repository in the Arduino IDE.
-4. Upload the sketch to your board and point the IR LED toward the iLife V8s receiver.
 
-## 🤝 Contributions
-If you have decoded additional commands (such as scheduling or clock sync packets) or tested this with other iLife models (e.g., V80, V5s, A4s), feel free to open an issue or submit a pull request!
+1. Open [ilife_v8s_remote.ino](ilife_v8s_remote.ino) in the **Arduino IDE** (with the ESP32 board package installed).
+2. Wire your IR LED driver circuit to **GPIO 10** and connect your push buttons to **GPIO 0–7** and `GND`.
+3. Select your ESP32 board and port, then click **Upload**.
+4. Upon power-up, the status LED will blink briefly for 200 ms to confirm the transmitter is ready.
