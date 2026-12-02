@@ -14,7 +14,7 @@ Unlike generic implementations that rely on external IR libraries, this sketch g
 
 | Pin | Function | Behavior / Notes |
 | :--- | :--- | :--- |
-| **GPIO 10** | IR LED Output | Connects to transistor base (38 kHz hardware PWM) |
+| **GPIO 10** | IR LED Output | Connects to the existing IR/LED transistor driver stage (38 kHz hardware PWM) |
 | **GPIO 0** | Forward (*Napred*) | Holdable (continuous repeat while held) |
 | **GPIO 1** | Left (*Levo*) | Holdable (continuous repeat while held) |
 | **GPIO 2** | Right (*Desno*) | Holdable (continuous repeat while held) |
@@ -23,6 +23,8 @@ Unlike generic implementations that rely on external IR libraries, this sketch g
 | **GPIO 5** | MIN / MAX | Single press (toggles suction power & water drip rate) |
 | **GPIO 6** | Spot Mode | Single press (spiral spot cleaning) |
 | **GPIO 7** | Edge Mode (*Ivice*) | Single press (wall/edge cleaning) |
+
+> **Hardware Build Note:** This prototype was built inside a repurposed **iRobot Roomba** remote control shell by modifying its original PCB. Full details on the board modifications and trace cuts are available in [HARDWARE_MOD.md](HARDWARE_MOD.md).
 
 ## ⚡ Key Features
 
@@ -34,6 +36,6 @@ Unlike generic implementations that rely on external IR libraries, this sketch g
 ## 🚀 Getting Started
 
 1. Open [ilife_v8s_remote.ino](ilife_v8s_remote.ino) in the **Arduino IDE** (with the ESP32 board package installed).
-2. Wire your IR LED driver circuit to **GPIO 10** and connect your push buttons to **GPIO 0–7** and `GND`.
+2. Wire your ESP32 to the modified PCB (or standalone buttons and IR driver circuit) according to the GPIO table above.
 3. Select your ESP32 board and port, then click **Upload**.
-4. Upon power-up, the status LED will blink briefly for 200 ms to confirm the transmitter is ready.
+4. Upon power-up, the green status LED will blink briefly for 200 ms to confirm the transmitter is ready.
